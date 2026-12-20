@@ -127,7 +127,64 @@ export function suiteDeNombres(alea = Math.random) {
   };
 }
 
-// Une partie : une énigme de chaque sorte, dans cet ordre.
+// 4. Le grand rangement du crabe : les trois notions mélangées, en deux temps.
+//    Le crabe montre 4 lots en filets et coquillages seuls (sans nombre écrit).
+//    D'abord, ranger les lots du plus petit au plus grand.
+//    Ensuite, ils forment une suite : fabriquer le lot suivant dans le seau.
+export function grandRangement(alea = Math.random) {
+  const pas = choisir([3, 5, 10, 11], alea);
+  const depart = entier(11, 79 - 4 * pas, alea);
+  const suite = Array.from({ length: 5 }, (_, i) => depart + i * pas);
+  const dernier = suite.pop();
+  const lots = melanger(suite, alea);
+  const decomposer = (n) => ({ filets: Math.floor(n / 10), seuls: n % 10 });
+  const dizaines = Math.floor(dernier / 10);
+  const unites = dernier % 10;
+  const etapes = [
+    {
+      consigne: 'Le crabe a préparé des lots de coquillages. Compte-les, puis touche-les du plus petit au plus grand.',
+      verifier: (r) => r.ordre.length === suite.length && r.ordre.every((n, i) => n === suite[i]),
+      messageErreur: (r) =>
+        r.ordre.length < suite.length
+          ? 'Presque ! Il reste des lots à ranger.'
+          : 'Presque ! Compte bien chaque lot : un filet, c’est 10 coquillages.',
+    },
+    {
+      consigne: 'Bien rangé ! Regarde : chaque lot a le même nombre de coquillages en plus. Fabrique le lot suivant dans le seau.',
+      verifier: (r) => r.filets * 10 + r.seuls === dernier,
+      messageErreur: (r) => {
+        const total = r.filets * 10 + r.seuls;
+        if (total === 0) return 'Le seau est vide ! Glisses-y des filets et des coquillages.';
+        return total < dernier ? 'Presque ! Il en manque encore.' : 'Oups, il y en a trop !';
+      },
+    },
+  ];
+  return {
+    type: 'grandRangement',
+    consigne: etapes[0].consigne,
+    etapes,
+    donnees: {
+      lots: lots.map((n) => ({ nombre: n, ...decomposer(n) })),
+      filets: dizaines + 1,
+      seuls: Math.min(unites + 3, 12),
+    },
+    solution: { ordre: suite, filets: dizaines, seuls: unites, total: dernier },
+    // La fiche est réussie quand les deux temps sont justes.
+    verifier: (r) => etapes[0].verifier(r) && etapes[1].verifier(r),
+    indices: [
+      'Pour compter un lot, compte les filets de dix, puis ajoute les coquillages seuls.',
+      `Les lots valent ${suite.join(', ')}. On ajoute ${pas} à chaque fois.`,
+      `${suite.at(-1)} plus ${pas}, ça fait ${dernier} : mets ${dizaines} filet${dizaines > 1 ? 's' : ''} et ${unites} coquillage${unites > 1 ? 's' : ''} seul${unites > 1 ? 's' : ''}.`,
+    ],
+  };
+}
+
+// Une partie : une énigme de chaque sorte, puis le grand rangement du crabe.
 export function partieTri(alea = Math.random) {
-  return [paquetsDeDix(alea), rangerLesTas(alea), choisir([suiteDeMotifs, suiteDeNombres], alea)(alea)];
+  return [
+    paquetsDeDix(alea),
+    rangerLesTas(alea),
+    choisir([suiteDeMotifs, suiteDeNombres], alea)(alea),
+    grandRangement(alea),
+  ];
 }

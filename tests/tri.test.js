@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { paquetsDeDix, rangerLesTas, suiteDeMotifs, suiteDeNombres, partieTri } from '../src/enigmes/tri.js';
+import { paquetsDeDix, rangerLesTas, suiteDeMotifs, suiteDeNombres, grandRangement, partieTri } from '../src/enigmes/tri.js';
 import { aleaPrevisible } from '../src/enigmes/hasard.js';
 
 const ESSAIS = 500;
@@ -82,11 +82,39 @@ describe('suites', () => {
   });
 });
 
+describe('le grand rangement du crabe', () => {
+  it('montre 4 lots qui forment une suite, et un dernier lot fabricable, sous 80', () => {
+    pourChaqueTirage(grandRangement, (f) => {
+      ficheComplete(f);
+      const { lots, filets, seuls } = f.donnees;
+      expect(lots).toHaveLength(4);
+      for (const l of lots) expect(l.filets * 10 + l.seuls).toBe(l.nombre);
+      const tries = lots.map((l) => l.nombre).sort((a, b) => a - b);
+      const pas = tries[1] - tries[0];
+      for (let i = 1; i < 4; i++) expect(tries[i] - tries[i - 1]).toBe(pas);
+      expect(f.solution.total).toBe(tries[3] + pas);
+      expect(f.solution.total).toBeLessThan(80);
+      expect(f.solution.filets).toBeLessThanOrEqual(filets);
+      expect(f.solution.seuls).toBeLessThanOrEqual(seuls);
+    });
+  });
+
+  it('vérifie chaque temps séparément', () => {
+    const f = grandRangement(aleaPrevisible(5));
+    const bonOrdre = { ordre: f.solution.ordre, filets: 0, seuls: 0 };
+    expect(f.etapes[0].verifier(bonOrdre)).toBe(true);
+    expect(f.etapes[0].verifier({ ...bonOrdre, ordre: [...f.solution.ordre].reverse() })).toBe(false);
+    expect(f.etapes[1].verifier({ ordre: [], filets: f.solution.filets, seuls: f.solution.seuls })).toBe(true);
+    expect(f.etapes[1].verifier({ ordre: [], filets: f.solution.filets, seuls: f.solution.seuls + 1 })).toBe(false);
+  });
+});
+
 describe('une partie', () => {
-  it('contient 3 énigmes et change d’une partie à l’autre', () => {
+  it('contient 4 énigmes et change d’une partie à l’autre', () => {
     const a = partieTri(aleaPrevisible(1));
     const b = partieTri(aleaPrevisible(2));
-    expect(a).toHaveLength(3);
+    expect(a).toHaveLength(4);
+    expect(a.at(-1).type).toBe('grandRangement');
     expect(a.map((f) => f.consigne).join()).not.toBe(b.map((f) => f.consigne).join());
   });
 });

@@ -492,3 +492,127 @@ button:disabled {
 .bouton-valider:disabled {
   opacity: 0.5;
 }
+
+/* Le grand rangement du crabe */
+.zone-jeu-grand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 0.75rem;
+  opacity: 1;
+  border-style: solid;
+  border-color: rgba(201, 150, 42, 0.35);
+  background: rgba(247, 231, 180, 0.6);
+  padding: 0.75rem;
+}
+
+.rangee-lots {
+  display: flex;
+  gap: 1rem;
+}
+
+.emplacement-lot,
+.place-lot {
+  width: 160px;
+  height: 120px;
+  border-radius: 18px;
+}
+
+.place-lot {
+  border: 3px dashed rgba(43, 58, 66, 0.3);
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.place-lot.trou {
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: #c9962a;
+  border-color: #c9962a;
+  opacity: 0.5;
+}
+
+.place-lot.trou.actif {
+  opacity: 1;
+}
+
+.lot {
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1);
+  padding: 8px;
+}
+
+.dessin-lot {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.mini-filets,
+.mini-seuls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+}
+
+.mini {
+  display: inline-block;
+}
+
+.mini svg {
+  width: 100%;
+  height: 100%;
+}
+
+.mini-filet {
+  width: 34px;
+  height: 34px;
+}
+
+.mini-coquillage {
+  width: 22px;
+  height: 22px;
+}
+
+.atelier {
+  position: relative;
+  align-self: stretch;
+  flex: 1;
+  min-height: 190px;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.atelier .objet.filet {
+  width: 80px;
+  height: 80px;
+}
+
+.atelier .objet.coquillage {
+  width: 56px;
+  height: 56px;
+}
+
+.temps-2 {
+  justify-content: flex-start;
+}
+
+.temps-2 .place-lot {
+  width: 140px;
+  height: 100px;
+}
+
+.petit-seau {
+  width: 200px;
+  height: 180px;
+  right: 2%;
+}

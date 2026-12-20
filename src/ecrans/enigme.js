@@ -72,7 +72,24 @@ export function enigme(zone, nav) {
     if (bloque) return;
     const fiche = fiches[numero];
     const reponse = rendu.lireReponse();
-    if (fiche.verifier(reponse)) {
+    // Énigme en plusieurs temps : on vérifie le temps en cours.
+    if (fiche.etapes && rendu.etape < fiche.etapes.length - 1) {
+      const temps = fiche.etapes[rendu.etape];
+      if (temps.verifier(reponse)) {
+        rendu.passerEtape();
+        const suivant = fiche.etapes[rendu.etape];
+        consigne.textContent = suivant.consigne;
+        bulle.textContent = '';
+        dire(suivant.consigne);
+      } else {
+        const message = temps.messageErreur(reponse);
+        bulle.textContent = message;
+        dire(message);
+      }
+      return;
+    }
+    const verifier = fiche.etapes ? fiche.etapes.at(-1).verifier : fiche.verifier;
+    if (verifier(reponse)) {
       bloque = true;
       valider.disabled = true;
       const bravo = BRAVOS[numero % BRAVOS.length];
@@ -85,7 +102,8 @@ export function enigme(zone, nav) {
         else terminer();
       }, 2000);
     } else {
-      const message = fiche.messageErreur?.(reponse) ?? 'Presque ! Regarde bien et réessaie.';
+      const messageErreur = fiche.etapes ? fiche.etapes.at(-1).messageErreur : fiche.messageErreur;
+      const message = messageErreur?.(reponse) ?? 'Presque ! Regarde bien et réessaie.';
       bulle.textContent = message;
       bulle.className = 'bulle';
       dire(message);
