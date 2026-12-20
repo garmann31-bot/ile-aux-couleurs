@@ -42,8 +42,8 @@ export async function dire(texte) {
   const v = await trouverVoixFrancaise();
   if (v) phrase.voice = v;
   phrase.lang = v?.lang ?? 'fr-FR';
-  phrase.rate = 0.95;
-  phrase.pitch = 1.1;
+  phrase.rate = 0.9;
+  phrase.pitch = 1.0;
   speechSynthesis.speak(phrase);
 }
 
