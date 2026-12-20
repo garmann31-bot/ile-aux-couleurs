@@ -250,3 +250,100 @@ button:disabled {
   font-weight: 700;
   margin-right: auto;
 }
+
+/* Énigme d'essai */
+.zone-jeu-active {
+  position: relative;
+  border-style: solid;
+  border-color: rgba(201, 150, 42, 0.35);
+  background: rgba(247, 231, 180, 0.6);
+  opacity: 1;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.coquillage {
+  position: absolute;
+  width: 88px;
+  height: 88px;
+  touch-action: none;
+  cursor: grab;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.15));
+  transition: transform 0.12s;
+}
+
+.coquillage svg,
+.seau svg {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.coquillage.en-main {
+  transform: scale(1.15);
+  z-index: 10;
+  cursor: grabbing;
+}
+
+.seau {
+  position: absolute;
+  right: 6%;
+  top: 50%;
+  translate: 0 -50%;
+  width: 260px;
+  height: 234px;
+}
+
+.compteur {
+  position: absolute;
+  left: 50%;
+  top: -64px;
+  translate: -50% 0;
+  min-width: 72px;
+  padding: 0.25rem 1rem;
+  border-radius: 36px;
+  background: white;
+  text-align: center;
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #2f73a8;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+.bulle {
+  flex: 1;
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.bulle.reussi {
+  font-weight: 700;
+  color: #2f7d3a;
+}
+
+.axolotl {
+  margin-right: 0;
+}
+
+.bouton-valider {
+  min-height: var(--toucher);
+  padding: 0 2.25rem;
+  border-radius: var(--rayon);
+  background: #5bb36a;
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 700;
+  box-shadow: 0 5px 0 #3e8a4b;
+}
+
+.bouton-valider:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #3e8a4b;
+}
+
+.diagnostic {
+  margin: -0.75rem 0 0;
+  font-size: 0.9rem;
+  opacity: 0.55;
+}
