@@ -5,6 +5,7 @@ import { COQUILLAGE } from '../dessins.js';
 // Toucher un tas déjà rangé le remet à sa place.
 export function afficherRanger(jeu, { donnees }) {
   jeu.classList.add('zone-jeu-ranger');
+  jeu.style.setProperty('--nombre-tas', donnees.tas.length);
   const depart = element('div', 'rangee-tas');
   const arrivee = element('div', 'rangee-rangee');
   const legende = element('div', 'legende-rangee');

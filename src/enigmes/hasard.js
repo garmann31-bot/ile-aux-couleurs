@@ -21,6 +21,9 @@ export function melanger(liste, alea = Math.random) {
 // Générateur prévisible, pour les tests.
 export function aleaPrevisible(graine = 1) {
   let etat = graine >>> 0;
+  // On fait tourner le générateur quelques fois pour que des graines voisines
+  // donnent des tirages vraiment différents.
+  for (let i = 0; i < 8; i++) etat = (etat * 1664525 + 1013904223) >>> 0;
   return () => {
     etat = (etat * 1664525 + 1013904223) >>> 0;
     return etat / 2 ** 32;

@@ -34,24 +34,30 @@ describe('paquets de dix', () => {
 });
 
 describe('ranger les tas', () => {
-  it('propose 4 nombres différents entre 10 et 99, dont deux aux chiffres inversés', () => {
+  it('propose 6 à 8 nombres différents entre 10 et 99, dont des paires aux chiffres inversés', () => {
+    const tailles = new Set();
     pourChaqueTirage(rangerLesTas, (f) => {
       ficheComplete(f);
       const { tas } = f.donnees;
-      expect(new Set(tas).size).toBe(4);
+      tailles.add(tas.length);
+      expect(tas.length).toBeGreaterThanOrEqual(6);
+      expect(tas.length).toBeLessThanOrEqual(8);
+      expect(new Set(tas).size).toBe(tas.length);
       for (const n of tas) {
         expect(n).toBeGreaterThanOrEqual(10);
         expect(n).toBeLessThan(100);
       }
       const inverse = (n) => (n % 10) * 10 + Math.floor(n / 10);
-      expect(tas.some((n) => n % 10 !== 0 && tas.includes(inverse(n)) && inverse(n) !== n)).toBe(true);
+      const paires = tas.filter((n) => n % 10 !== 0 && inverse(n) !== n && tas.includes(inverse(n))).length / 2;
+      expect(paires).toBeGreaterThanOrEqual(tas.length >= 7 ? 2 : 1);
     });
+    expect([...tailles].sort()).toEqual([6, 7, 8]);
   });
 
   it("refuse un ordre faux ou incomplet", () => {
     const f = rangerLesTas(aleaPrevisible(3));
     expect(f.verifier([...f.solution].reverse())).toBe(false);
-    expect(f.verifier(f.solution.slice(0, 3))).toBe(false);
+    expect(f.verifier(f.solution.slice(0, -1))).toBe(false);
   });
 });
 

@@ -36,16 +36,29 @@ export function paquetsDeDix(alea = Math.random) {
   };
 }
 
-// 2. Ranger des tas de coquillages du plus petit au plus grand.
-//    On glisse souvent deux nombres aux chiffres inversés (47 et 74) pour faire réfléchir.
+// 2. Ranger des tas de coquillages du plus petit au plus grand (6 à 8 tas).
+//    On glisse des nombres aux chiffres inversés (47 et 74) pour faire réfléchir :
+//    une paire, et une deuxième à partir de 7 tas.
+function paireInversee(nombres, alea) {
+  for (;;) {
+    const a = entier(1, 9, alea);
+    const b = entier(1, 9, alea);
+    const x = a * 10 + b;
+    const y = b * 10 + a;
+    if (a !== b && !nombres.has(x) && !nombres.has(y)) {
+      nombres.add(x);
+      nombres.add(y);
+      return;
+    }
+  }
+}
+
 export function rangerLesTas(alea = Math.random) {
+  const combien = entier(6, 8, alea);
   const nombres = new Set();
-  const a = entier(1, 8, alea);
-  let b = entier(1, 9, alea);
-  if (b === a) b = a + 1;
-  nombres.add(a * 10 + b);
-  nombres.add(b * 10 + a);
-  while (nombres.size < 4) nombres.add(entier(10, 99, alea));
+  paireInversee(nombres, alea);
+  if (combien >= 7) paireInversee(nombres, alea);
+  while (nombres.size < combien) nombres.add(entier(10, 99, alea));
   const tas = melanger([...nombres], alea);
   const ordre = [...tas].sort((x, y) => x - y);
   return {

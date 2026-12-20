@@ -318,16 +318,21 @@ button:disabled {
   background: rgba(247, 231, 180, 0.6);
 }
 
+.zone-jeu-ranger {
+  --taille-tas: 108px;
+  --ecart-tas: 1rem;
+}
+
 .rangee-tas,
 .rangee-rangee {
   display: flex;
-  gap: 2rem;
+  gap: var(--ecart-tas);
 }
 
 .emplacement-tas,
 .place-vide {
-  width: 140px;
-  height: 140px;
+  width: var(--taille-tas);
+  height: var(--taille-tas);
   border-radius: var(--rayon);
 }
 
@@ -338,8 +343,8 @@ button:disabled {
 
 .tas {
   position: relative;
-  width: 140px;
-  height: 140px;
+  width: var(--taille-tas);
+  height: var(--taille-tas);
   border-radius: var(--rayon);
   background: white;
   box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1);
@@ -355,12 +360,12 @@ button:disabled {
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 3rem;
+  font-size: 2.5rem;
   font-weight: 800;
 }
 
 .legende-rangee {
-  width: calc(4 * 140px + 3 * 2rem);
+  width: calc(var(--nombre-tas) * var(--taille-tas) + (var(--nombre-tas) - 1) * var(--ecart-tas));
   display: flex;
   justify-content: space-between;
   font-size: 1.2rem;
