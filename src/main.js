@@ -1,9 +1,13 @@
 import './style.css';
+import { enregistrer, demarrer } from './navigation.js';
+import { accueil } from './ecrans/accueil.js';
+import { carte } from './ecrans/carte.js';
+import { plage } from './ecrans/plage.js';
+import { enigme } from './ecrans/enigme.js';
 
-const app = document.querySelector('#app');
+enregistrer('accueil', accueil);
+enregistrer('carte', carte);
+enregistrer('plage', plage);
+enregistrer('enigme', enigme);
 
-app.innerHTML = `
-  <h1>Bonjour !</h1>
-  <p>L'île aux couleurs arrive bientôt sur cette tablette.</p>
-  <p class="petit">Version 0.2 : installable et jouable sans internet.</p>
-`;
+demarrer(document.querySelector('#app'), 'accueil');
