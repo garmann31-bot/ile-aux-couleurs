@@ -1,0 +1,86 @@
+import { describe, it, expect } from 'vitest';
+import { paquetsDeDix, rangerLesTas, suiteDeMotifs, suiteDeNombres, partieTri } from '../src/enigmes/tri.js';
+import { aleaPrevisible } from '../src/enigmes/hasard.js';
+
+const ESSAIS = 500;
+
+function pourChaqueTirage(generateur, verifier) {
+  for (let graine = 1; graine <= ESSAIS; graine++) verifier(generateur(aleaPrevisible(graine)));
+}
+
+function ficheComplete(f) {
+  expect(f.consigne.length).toBeGreaterThan(10);
+  expect(f.indices).toHaveLength(3);
+  for (const i of f.indices) expect(i.length).toBeGreaterThan(5);
+  expect(f.verifier(f.solution)).toBe(true);
+}
+
+describe('paquets de dix', () => {
+  it('a toujours une solution possible avec les objets donnés, sous 100', () => {
+    pourChaqueTirage(paquetsDeDix, (f) => {
+      ficheComplete(f);
+      expect(f.donnees.cible).toBeLessThan(100);
+      expect(f.donnees.cible % 10).not.toBe(0);
+      expect(f.solution.filets).toBeLessThanOrEqual(f.donnees.filets);
+      expect(f.solution.seuls).toBeLessThanOrEqual(f.donnees.seuls);
+    });
+  });
+
+  it('refuse un mauvais total', () => {
+    const f = paquetsDeDix(aleaPrevisible(7));
+    expect(f.verifier({ filets: f.solution.filets, seuls: f.solution.seuls + 1 })).toBe(false);
+    expect(f.verifier({ filets: 0, seuls: 0 })).toBe(false);
+  });
+});
+
+describe('ranger les tas', () => {
+  it('propose 4 nombres différents entre 10 et 99, dont deux aux chiffres inversés', () => {
+    pourChaqueTirage(rangerLesTas, (f) => {
+      ficheComplete(f);
+      const { tas } = f.donnees;
+      expect(new Set(tas).size).toBe(4);
+      for (const n of tas) {
+        expect(n).toBeGreaterThanOrEqual(10);
+        expect(n).toBeLessThan(100);
+      }
+      const inverse = (n) => (n % 10) * 10 + Math.floor(n / 10);
+      expect(tas.some((n) => n % 10 !== 0 && tas.includes(inverse(n)) && inverse(n) !== n)).toBe(true);
+    });
+  });
+
+  it("refuse un ordre faux ou incomplet", () => {
+    const f = rangerLesTas(aleaPrevisible(3));
+    expect(f.verifier([...f.solution].reverse())).toBe(false);
+    expect(f.verifier(f.solution.slice(0, 3))).toBe(false);
+  });
+});
+
+describe('suites', () => {
+  it('les suites de motifs ont la bonne réponse parmi les choix', () => {
+    pourChaqueTirage(suiteDeMotifs, (f) => {
+      ficheComplete(f);
+      expect(f.donnees.choix).toContain(f.solution);
+      expect(f.donnees.suite.length).toBeGreaterThanOrEqual(4);
+    });
+  });
+
+  it('les suites de nombres restent sous 100, avec 3 choix différents', () => {
+    pourChaqueTirage(suiteDeNombres, (f) => {
+      ficheComplete(f);
+      expect(f.solution).toBeLessThan(100);
+      expect(f.donnees.choix).toHaveLength(3);
+      expect(new Set(f.donnees.choix).size).toBe(3);
+      expect(f.donnees.choix).toContain(f.solution);
+      for (const n of f.donnees.choix) expect(n).toBeGreaterThan(0);
+    });
+  });
+});
+
+describe('une partie', () => {
+  it('contient 3 énigmes et change d’une partie à l’autre', () => {
+    const a = partieTri(aleaPrevisible(1));
+    const b = partieTri(aleaPrevisible(2));
+    expect(a).toHaveLength(3);
+    expect(a.map((f) => f.consigne).join()).not.toBe(b.map((f) => f.consigne).join());
+  });
+});

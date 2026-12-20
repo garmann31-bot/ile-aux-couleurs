@@ -251,7 +251,7 @@ button:disabled {
   margin-right: auto;
 }
 
-/* Énigme d'essai */
+/* Zone de jeu active (énigmes à manipuler) */
 .zone-jeu-active {
   position: relative;
   border-style: solid;
@@ -262,24 +262,35 @@ button:disabled {
   touch-action: none;
 }
 
-.coquillage {
+.objet {
   position: absolute;
-  width: 88px;
-  height: 88px;
   touch-action: none;
   cursor: grab;
   filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.15));
   transition: transform 0.12s;
 }
 
-.coquillage svg,
-.seau svg {
+.objet.coquillage {
+  width: 80px;
+  height: 80px;
+}
+
+.objet.filet {
+  width: 100px;
+  height: 100px;
+}
+
+.objet svg,
+.seau svg,
+.tas svg,
+.case-suite svg,
+.bouton-choix svg {
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
 
-.coquillage.en-main {
+.objet.en-main {
   transform: scale(1.15);
   z-index: 10;
   cursor: grabbing;
@@ -287,28 +298,159 @@ button:disabled {
 
 .seau {
   position: absolute;
-  right: 6%;
+  right: 5%;
   top: 50%;
   translate: 0 -50%;
-  width: 260px;
-  height: 234px;
+  width: 280px;
+  height: 252px;
 }
 
-.compteur {
-  position: absolute;
-  left: 50%;
-  top: -64px;
-  translate: -50% 0;
-  min-width: 72px;
-  padding: 0.25rem 1rem;
-  border-radius: 36px;
+/* Ranger les tas */
+.zone-jeu-ranger,
+.zone-jeu-suite {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  opacity: 1;
+  border-style: solid;
+  border-color: rgba(201, 150, 42, 0.35);
+  background: rgba(247, 231, 180, 0.6);
+}
+
+.rangee-tas,
+.rangee-rangee {
+  display: flex;
+  gap: 2rem;
+}
+
+.emplacement-tas,
+.place-vide {
+  width: 140px;
+  height: 140px;
+  border-radius: var(--rayon);
+}
+
+.place-vide {
+  border: 3px dashed rgba(43, 58, 66, 0.3);
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.tas {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  border-radius: var(--rayon);
   background: white;
-  text-align: center;
-  font-size: 2.4rem;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1);
+  padding: 12px;
+}
+
+.tas svg {
+  opacity: 0.35;
+}
+
+.tas .nombre {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 3rem;
   font-weight: 800;
-  color: #2f73a8;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
-  pointer-events: none;
+}
+
+.legende-rangee {
+  width: calc(4 * 140px + 3 * 2rem);
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.2rem;
+  opacity: 0.7;
+}
+
+/* Suites */
+.suite {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.case-suite {
+  width: 100px;
+  height: 100px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.8);
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  font-size: 2.6rem;
+  font-weight: 800;
+}
+
+.case-suite.trou {
+  border: 4px dashed #c9962a;
+  background: rgba(255, 255, 255, 0.5);
+  color: #c9962a;
+  padding: 0;
+}
+
+.case-suite.trou.rempli {
+  border-style: solid;
+}
+
+.case-suite.trou .case-suite {
+  background: none;
+}
+
+.choix {
+  display: flex;
+  gap: 2rem;
+}
+
+.bouton-choix {
+  width: 120px;
+  height: 120px;
+  border-radius: var(--rayon);
+  background: white;
+  padding: 14px;
+  font-size: 2.6rem;
+  font-weight: 800;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1);
+}
+
+.bouton-choix.choisi {
+  outline: 5px solid #5bb36a;
+}
+
+/* Fin de partie */
+.zone-fin {
+  border: none;
+  opacity: 1;
+}
+
+/* Progression */
+.progression {
+  margin-left: auto;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.progression .point {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  border: 3px solid rgba(43, 58, 66, 0.2);
+}
+
+.progression .point.actuel {
+  border-color: #c9962a;
+}
+
+.progression .point.fait {
+  background: #f2c14e;
+  border-color: #c9962a;
 }
 
 .bulle {
@@ -342,8 +484,6 @@ button:disabled {
   box-shadow: 0 2px 0 #3e8a4b;
 }
 
-.diagnostic {
-  margin: -0.75rem 0 0;
-  font-size: 0.9rem;
-  opacity: 0.55;
+.bouton-valider:disabled {
+  opacity: 0.5;
 }

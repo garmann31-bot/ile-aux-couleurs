@@ -1,0 +1,120 @@
+// Les générateurs d'énigmes de la partie « Le tri des coquillages ».
+// Chacun renvoie une fiche d'énigme :
+//   type      : le genre d'énigme, qui choisit l'affichage
+//   consigne  : ce que l'axolotl lit
+//   donnees   : ce qu'il faut afficher
+//   solution  : la bonne réponse
+//   verifier  : (reponse) => true si la réponse est juste
+//   indices   : trois aides, du coup de pouce à la solution expliquée
+
+import { entier, choisir, melanger } from './hasard.js';
+
+// 1. Compter par paquets de 10 : mettre un nombre exact de coquillages dans le seau,
+//    avec des filets de 10 et des coquillages seuls.
+export function paquetsDeDix(alea = Math.random) {
+  const dizaines = entier(1, 5, alea);
+  const unites = entier(1, 9, alea);
+  const cible = dizaines * 10 + unites;
+  return {
+    type: 'paquets',
+    consigne: `Mets exactement ${cible} coquillages dans le seau. Un filet contient 10 coquillages.`,
+    donnees: { cible, filets: dizaines + 1, seuls: unites + 4 },
+    solution: { filets: dizaines, seuls: unites },
+    verifier: (r) => r.filets * 10 + r.seuls === cible,
+    messageErreur: (r) => {
+      const total = r.filets * 10 + r.seuls;
+      if (total === 0) return 'Le seau est vide ! Glisses-y des filets et des coquillages.';
+      return total < cible
+        ? `Presque ! Il n'y en a pas encore assez. Il en faut ${cible}.`
+        : `Il y en a trop ! Il en faut seulement ${cible}.`;
+    },
+    indices: [
+      `Un filet, c'est 10 coquillages d'un coup. Combien de filets faut-il pour ${dizaines * 10} ?`,
+      `${cible}, c'est ${dizaines} dizaine${dizaines > 1 ? 's' : ''} et ${unites} unité${unites > 1 ? 's' : ''}.`,
+      `Mets ${dizaines} filet${dizaines > 1 ? 's' : ''} et ${unites} coquillage${unites > 1 ? 's' : ''} seul${unites > 1 ? 's' : ''} dans le seau.`,
+    ],
+  };
+}
+
+// 2. Ranger des tas de coquillages du plus petit au plus grand.
+//    On glisse souvent deux nombres aux chiffres inversés (47 et 74) pour faire réfléchir.
+export function rangerLesTas(alea = Math.random) {
+  const nombres = new Set();
+  const a = entier(1, 8, alea);
+  let b = entier(1, 9, alea);
+  if (b === a) b = a + 1;
+  nombres.add(a * 10 + b);
+  nombres.add(b * 10 + a);
+  while (nombres.size < 4) nombres.add(entier(10, 99, alea));
+  const tas = melanger([...nombres], alea);
+  const ordre = [...tas].sort((x, y) => x - y);
+  return {
+    type: 'ranger',
+    consigne: 'Range les tas de coquillages du plus petit au plus grand. Touche-les dans l’ordre.',
+    donnees: { tas },
+    solution: ordre,
+    verifier: (r) => r.length === ordre.length && r.every((n, i) => n === ordre[i]),
+    messageErreur: (r) =>
+      r.length < ordre.length ? 'Presque ! Il reste des tas à ranger.' : "L'ordre n'est pas encore bon. Regarde bien les dizaines.",
+    indices: [
+      "Regarde d'abord le chiffre des dizaines : c'est lui qui compte le plus.",
+      `Le plus petit tas, c'est ${ordre[0]}.`,
+      `Le bon ordre est : ${ordre.join(', ')}.`,
+    ],
+  };
+}
+
+// 3. Compléter une suite : des motifs dans le sable, ou des nombres qui avancent.
+const MOTIFS = ['coquillage', 'etoile', 'rond'];
+const NOMS_MOTIFS = { coquillage: 'coquillage', etoile: 'étoile', rond: 'galet' };
+const MODELES = [[0, 1], [0, 1, 2], [0, 0, 1], [0, 1, 1]];
+
+export function suiteDeMotifs(alea = Math.random) {
+  const formes = melanger(MOTIFS, alea);
+  const modele = choisir(MODELES, alea).map((i) => formes[i]);
+  const longueur = modele.length * 2 + 1 + entier(0, modele.length - 1, alea);
+  const suite = Array.from({ length: longueur }, (_, i) => modele[i % modele.length]);
+  const reponse = suite.pop();
+  return {
+    type: 'suite',
+    consigne: 'Quel dessin vient ensuite dans le sable ? Choisis-le, puis appuie sur « C’est fait ».',
+    donnees: { genre: 'motifs', suite, choix: melanger(MOTIFS, alea) },
+    solution: reponse,
+    verifier: (r) => r === reponse,
+    messageErreur: (r) => (r == null ? 'Choisis un dessin en le touchant.' : 'Presque ! Ce n’est pas celui-là. Regarde ce qui se répète.'),
+    indices: [
+      'Regarde bien : un petit groupe de dessins se répète.',
+      `Le groupe qui se répète, c'est : ${modele.map((m) => NOMS_MOTIFS[m]).join(', ')}.`,
+      `Après le dernier dessin, il faut un ${NOMS_MOTIFS[reponse]}.`,
+    ],
+  };
+}
+
+export function suiteDeNombres(alea = Math.random) {
+  const pas = choisir([2, 5, 10, 3], alea);
+  const longueur = 5;
+  const depart = entier(1, 95 - pas * (longueur - 1), alea);
+  const suite = Array.from({ length: longueur }, (_, i) => depart + i * pas);
+  const reponse = suite.pop();
+  // Des pièges proches : un de plus, un de moins, ou le pas oublié.
+  const pieges = new Set([reponse + 1, reponse - 1, reponse + pas, reponse - pas + 1, reponse + 2].filter((n) => n > 0 && n !== reponse && n < 100));
+  const choix = melanger([reponse, ...melanger([...pieges], alea).slice(0, 2)], alea);
+  return {
+    type: 'suite',
+    consigne: 'Les crabes ont écrit des nombres dans le sable. Lequel vient ensuite ?',
+    donnees: { genre: 'nombres', suite, choix },
+    solution: reponse,
+    verifier: (r) => r === reponse,
+    messageErreur: (r) => (r == null ? 'Choisis un nombre en le touchant.' : 'Presque ! Regarde de combien on avance à chaque fois.'),
+    indices: [
+      'Regarde de combien on avance d’un nombre au suivant.',
+      `On ajoute ${pas} à chaque fois.`,
+      `${suite.at(-1)} plus ${pas}, ça fait ${reponse}.`,
+    ],
+  };
+}
+
+// Une partie : une énigme de chaque sorte, dans cet ordre.
+export function partieTri(alea = Math.random) {
+  return [paquetsDeDix(alea), rangerLesTas(alea), choisir([suiteDeMotifs, suiteDeNombres], alea)(alea)];
+}
