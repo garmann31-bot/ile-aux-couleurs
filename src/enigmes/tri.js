@@ -36,6 +36,31 @@ export function paquetsDeDix(alea = Math.random) {
   };
 }
 
+// 1 bis. Compter un lot : des filets de 10 et des coquillages seuls,
+//        l'enfant écrit le total avec le pavé de chiffres.
+export function compterLeLot(alea = Math.random) {
+  const filets = entier(1, 7, alea);
+  const seuls = entier(1, 9, alea);
+  const total = filets * 10 + seuls;
+  return {
+    type: 'compter',
+    consigne: 'Le crabe a ramassé des coquillages. Combien en a-t-il en tout ? Écris le nombre.',
+    donnees: { filets, seuls },
+    solution: total,
+    verifier: (r) => r === total,
+    messageErreur: (r) => {
+      if (r == null) return 'Écris un nombre avec les touches.';
+      if (r === seuls * 10 + filets) return 'Presque ! Les filets sont les dizaines, les coquillages seuls les unités.';
+      return r < total ? 'Presque ! Il y en a plus que ça. Recompte bien.' : 'Presque ! Il y en a moins que ça. Recompte bien.';
+    },
+    indices: [
+      "Chaque filet contient 10 coquillages. Compte d'abord les filets.",
+      `Il y a ${filets} filet${filets > 1 ? 's' : ''}, ça fait ${filets * 10}. Ajoute les coquillages seuls.`,
+      `${filets * 10} plus ${seuls}, ça fait ${total}.`,
+    ],
+  };
+}
+
 // 2. Ranger des tas de coquillages du plus petit au plus grand (6 à 8 tas).
 //    On glisse des nombres aux chiffres inversés (47 et 74) pour faire réfléchir :
 //    une paire, et une deuxième à partir de 7 tas.
@@ -182,7 +207,7 @@ export function grandRangement(alea = Math.random) {
 // Une partie : une énigme de chaque sorte, puis le grand rangement du crabe.
 export function partieTri(alea = Math.random) {
   return [
-    paquetsDeDix(alea),
+    choisir([paquetsDeDix, compterLeLot], alea)(alea),
     rangerLesTas(alea),
     choisir([suiteDeMotifs, suiteDeNombres], alea)(alea),
     grandRangement(alea),

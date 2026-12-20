@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { paquetsDeDix, rangerLesTas, suiteDeMotifs, suiteDeNombres, grandRangement, partieTri } from '../src/enigmes/tri.js';
+import { paquetsDeDix, compterLeLot, rangerLesTas, suiteDeMotifs, suiteDeNombres, grandRangement, partieTri } from '../src/enigmes/tri.js';
 import { aleaPrevisible } from '../src/enigmes/hasard.js';
 
 const ESSAIS = 500;
@@ -30,6 +30,24 @@ describe('paquets de dix', () => {
     const f = paquetsDeDix(aleaPrevisible(7));
     expect(f.verifier({ filets: f.solution.filets, seuls: f.solution.seuls + 1 })).toBe(false);
     expect(f.verifier({ filets: 0, seuls: 0 })).toBe(false);
+  });
+});
+
+describe('compter le lot', () => {
+  it('donne un total sous 80 avec au moins un filet et un coquillage seul', () => {
+    pourChaqueTirage(compterLeLot, (f) => {
+      ficheComplete(f);
+      expect(f.solution).toBe(f.donnees.filets * 10 + f.donnees.seuls);
+      expect(f.solution).toBeLessThan(80);
+      expect(f.donnees.seuls).toBeGreaterThan(0);
+    });
+  });
+
+  it("repère l'inversion des dizaines et des unités", () => {
+    const f = compterLeLot(aleaPrevisible(4));
+    const inverse = f.donnees.seuls * 10 + f.donnees.filets;
+    if (inverse !== f.solution) expect(f.messageErreur(inverse)).toMatch(/dizaines/);
+    expect(f.verifier(null)).toBe(false);
   });
 });
 
